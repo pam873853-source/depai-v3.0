@@ -28,7 +28,7 @@ export async function render(root, ctx) {
       <div class="msgs" id="msgs"><div class="msgs-in" id="msgsIn"></div></div>
       <div class="composer-wrap"><div class="composer" id="composer">
         <div class="chips" id="chips"></div>
-        <textarea id="input" rows="1" placeholder="Ask anything, or describe what to build… (Shift+Enter for newline)" aria-label="Message"></textarea>
+        <textarea id="input" rows="1" placeholder="Ask anything, or describe what to build…" title="Enter to send · Shift+Enter for newline" aria-label="Message"></textarea>
         <div class="row wrap" style="gap:6px">
           <button class="btn ghost icon-btn sm" id="attachBtn" aria-label="Attach">${icon('paperclip')}</button>
           <button class="btn ghost sm" id="modelBtn">${icon('cpu', 'sm')}<span class="truncate" style="max-width:170px">Auto</span>${icon('chevronDown', 'sm')}</button>

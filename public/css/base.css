@@ -147,3 +147,8 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
 ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
 @media (max-width: 640px) { .hide-sm { display: none !important; } }
 [hidden] { display: none !important; }
+/* Zoom lock: no double-tap zoom, no iOS auto-zoom when focusing inputs (needs >=16px) */
+html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, input, select, textarea, label, summary, [role="button"] { touch-action: manipulation; }
+@media (max-width: 900px) { input, textarea:not(.inputarea), select, .input, .textarea, .select { font-size: 16px !important; } }
+html, body { max-width: 100%; overflow-x: clip; }
