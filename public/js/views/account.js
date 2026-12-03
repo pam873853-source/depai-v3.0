@@ -74,11 +74,13 @@ async function preferences(root) {
   const S = state.settings;
   root.innerHTML = `<div class="page" style="max-width:820px"><div class="page-head"><div><h2>Preferences</h2><p>Interface behaviour, saved to your account.</p></div></div>
     <div class="card col" style="gap:4px">
+      <div class="set-row"><div><b>Tema</b><small>Sistem mengikuti pengaturan perangkat (gelap/terang) secara otomatis</small></div><div data-theme-switch></div></div>
       <div class="set-row"><div><b>Reduce motion</b><small>Disables scroll and micro-animations (also follows your OS setting)</small></div><label class="switch"><input type="checkbox" data-k="reduced_motion" ${S.reduced_motion ? 'checked' : ''}><span></span></label></div>
       <div class="set-row"><div><b>Collapsed sidebar</b><small>Icon-only sidebar on desktop, with tooltips</small></div><label class="switch"><input type="checkbox" data-k="sidebar_collapsed" ${S.sidebar_collapsed ? 'checked' : ''}><span></span></label></div>
       <div class="set-row"><div><b>Send with Enter</b><small>Off: use Ctrl/⌘ + Enter to send</small></div><label class="switch"><input type="checkbox" data-p="enter_to_send" ${(S.preferences?.enter_to_send ?? true) ? 'checked' : ''}><span></span></label></div>
       <div class="set-row"><div><b>Show activity panel by default</b><small>Open the agent activity panel in every chat</small></div><label class="switch"><input type="checkbox" data-p="activity_panel" ${S.preferences?.activity_panel ? 'checked' : ''}><span></span></label></div>
     </div><div class="card col" style="gap:8px"><div class="card-title">Notifications</div><div id="nt" class="list"></div></div></div>`;
+  window.DepaiTheme?.mount(root);
   root.addEventListener('change', async (e) => {
     const k = e.target.dataset.k; const p = e.target.dataset.p; if (!k && !p) return;
     const body = k ? { [k]: e.target.checked } : { preferences: { ...(S.preferences || {}), [p]: e.target.checked } };

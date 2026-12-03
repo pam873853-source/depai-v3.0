@@ -18,15 +18,18 @@ export async function render(root) {
     charts.forEach((c) => c.destroy()); charts.length = 0;
     const C = window.Chart;
     if (C) {
-      C.defaults.color = '#929292'; C.defaults.borderColor = '#232323'; C.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      const cs = getComputedStyle(document.documentElement); const v = (n) => cs.getPropertyValue(n).trim();
+      C.defaults.color = v('--muted'); C.defaults.borderColor = v('--border'); C.defaults.font.family = getComputedStyle(document.body).fontFamily;
       const opts = { responsive: true, maintainAspectRatio: false, animation: document.body.classList.contains('reduced-motion') ? false : { duration: 500 }, plugins: { legend: { labels: { boxWidth: 10, boxHeight: 10 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } };
-      charts.push(new C($('#c1'), { type: 'bar', data: { labels, datasets: [{ label: 'Requests', data: d.series.map((s) => s.requests), backgroundColor: '#8AB4FF', borderRadius: 4 }, { label: 'Agent runs', data: d.series.map((s) => s.runs), backgroundColor: '#5a5a5a', borderRadius: 4 }] }, options: opts }));
-      charts.push(new C($('#c2'), { type: 'line', data: { labels, datasets: [{ label: 'Tokens', data: d.series.map((s) => Number(s.tokens)), borderColor: '#F5F5F5', backgroundColor: 'rgba(138,180,255,.12)', fill: true, tension: .35, pointRadius: 0 }] }, options: opts }));
+      charts.push(new C($('#c1'), { type: 'bar', data: { labels, datasets: [{ label: 'Requests', data: d.series.map((s) => s.requests), backgroundColor: v('--blue'), borderRadius: 4 }, { label: 'Agent runs', data: d.series.map((s) => s.runs), backgroundColor: v('--dim'), borderRadius: 4 }] }, options: opts }));
+      charts.push(new C($('#c2'), { type: 'line', data: { labels, datasets: [{ label: 'Tokens', data: d.series.map((s) => Number(s.tokens)), borderColor: v('--text'), backgroundColor: v('--blue-soft'), fill: true, tension: .35, pointRadius: 0 }] }, options: opts }));
     } else { $('#c1').parentElement.innerHTML = '<p class="hint">Chart library failed to load.</p>'; }
     $('#mods').innerHTML = d.models.length ? `<div class="list">${d.models.map((m) => `<div class="li"><span class="grow truncate"><b style="font-size:13.5px">${esc(m.model_name)}</b> <span class="hint">${esc(m.provider_slug)}</span></span><span class="hint">${m.requests} req · ${fmtNum(m.tokens)} tok · ${m.success_rate}% ok</span></div>`).join('')}</div>` : '<p class="hint">No model requests in this range.</p>';
     $('#projs').innerHTML = d.projects.length ? `<div class="list">${d.projects.map((p) => `<a class="li" href="#/workspace/${p.id}"><span class="grow truncate">${esc(p.name)}</span><span class="hint">${p.runs} runs · ${p.files_changed} files changed</span></a>`).join('')}</div>` : '<p class="hint">No agent activity in this range.</p>';
   }
   $('#rg').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; range = b.dataset.r; $('#rg').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b)); load(); });
   await load();
-  return () => charts.forEach((c) => c.destroy());
+  let alive = true;
+  window.DepaiTheme?.onChange(() => { if (alive) load(); });   // redraw charts with the new palette
+  return () => { alive = false; charts.forEach((c) => c.destroy()); };
 }

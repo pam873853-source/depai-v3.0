@@ -19,6 +19,8 @@ function loadMonaco() {
       window.require(['vs/editor/editor.main'], () => {
         const m = window.monaco;
         m.editor.defineTheme('depai', { base: 'vs-dark', inherit: true, rules: [], colors: { 'editor.background': '#090909', 'editor.lineHighlightBackground': '#121212', 'editorLineNumber.foreground': '#4a4a4a', 'editorGutter.background': '#090909' } });
+        m.editor.defineTheme('depai-light', { base: 'vs', inherit: true, rules: [], colors: { 'editor.background': '#FFFFFF', 'editor.lineHighlightBackground': '#F4F4F4', 'editorLineNumber.foreground': '#A0A0A0', 'editorGutter.background': '#FFFFFF' } });
+        if (!window.__depaiMonacoTheme) { window.__depaiMonacoTheme = true; window.DepaiTheme?.onChange((t) => m.editor.setTheme(t === 'light' ? 'depai-light' : 'depai')); }
         resolve(m);
       }, reject);
     };
@@ -114,7 +116,7 @@ export async function render(root, ctx) {
     try {
       W.monaco = await loadMonaco(); if (W.disposed) return null;
       host.innerHTML = '';
-      W.editor = W.monaco.editor.create(host, { theme: 'depai', automaticLayout: true, fontSize: 13, minimap: { enabled: innerWidth > 1100 }, fontFamily: "'JetBrains Mono', ui-monospace, Menlo, monospace", scrollBeyondLastLine: false, tabSize: 2, smoothScrolling: true });
+      W.editor = W.monaco.editor.create(host, { theme: window.DepaiTheme?.resolved() === 'light' ? 'depai-light' : 'depai', automaticLayout: true, fontSize: 13, minimap: { enabled: innerWidth > 1100 }, fontFamily: "'JetBrains Mono', ui-monospace, Menlo, monospace", scrollBeyondLastLine: false, tabSize: 2, smoothScrolling: true });
       W.editor.addCommand(W.monaco.KeyMod.CtrlCmd | W.monaco.KeyCode.KeyS, () => save());
     } catch (e) {
       // Fallback editor (plain textarea) if the CDN is unreachable.

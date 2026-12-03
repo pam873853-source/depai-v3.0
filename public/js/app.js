@@ -1,4 +1,4 @@
-import { api, setCsrf, icon, esc, $, $$, toast, toastErr, confirmDialog } from './core.js';
+import { api, setCsrf, icon, esc, $, $$, toast, toastErr, confirmDialog, rememberReturn } from './core.js';
 
 /* Global app state shared by views */
 export const state = { me: null, settings: {}, user: null };
@@ -75,9 +75,24 @@ export function setTitle(t) { $('#pageTitle').textContent = t; document.title = 
 export function setTopRight(html = '') { const el = $('#topRight'); el.innerHTML = html; return el; }
 
 let cleanup = null; let navToken = 0;
+/* In-app back navigation. Each in-app history entry is stamped with its depth (history.state.d),
+ * so the topbar "Kembali" button also stays correct with the browser's own back/forward buttons. */
+let prevHref = '';
+function stampDepth() {
+  if (typeof history.state?.d === 'number') return history.state.d;
+  const d = (typeof stampDepth.last === 'number' ? stampDepth.last + 1 : 0);
+  history.replaceState({ ...(history.state || {}), d }, '');
+  return d;
+}
+function onHashChange(e) { prevHref = e.oldURL || ''; route(); }
+function appBack() {
+  if ((history.state?.d ?? 0) > 0) { history.back(); return; }
+  if (parseHash().name !== 'dashboard') go('dashboard');
+}
+
 async function route() {
   const r = parseHash();
-  if (r.name === 'docs') { location.href = '/docs'; return; }
+  if (r.name === 'docs') { rememberReturn(prevHref || location.origin + '/app#/dashboard'); location.href = '/docs'; return; }
   const def = ROUTES[r.name] || ROUTES.dashboard;
   const my = ++navToken;
   try { cleanup?.(); } catch {} cleanup = null;
@@ -86,6 +101,8 @@ async function route() {
   const active = r.name === 'chat' && r.args[0] === 'new' ? 'chat/new' : r.name === 'chat' ? 'history' : r.name === 'workspace' ? (r.query.get('tab') === 'terminal' ? 'terminal' : 'coding') : r.name;
   $$('.sb-item', sidebar).forEach((a) => a.classList.toggle('active', a.dataset.route === active));
   setTitle(def[1]); setTopRight('');
+  const depth = stampDepth(); stampDepth.last = depth;
+  $('#backBtn')?.classList.toggle('hidden', r.name === 'dashboard' && depth === 0);
   view.innerHTML = '<div class="page"><div class="skeleton" style="height:42px;width:40%"></div><div class="skeleton" style="height:160px"></div><div class="skeleton" style="height:260px"></div></div>';
   try {
     const mod = await import(`./views/${def[0]}.js`);
@@ -110,6 +127,9 @@ export async function refreshMe() {
 
 async function boot() {
   $('#menuBtn').innerHTML = icon('menu');
+  $('#backBtn').innerHTML = `${icon('arrowLeft', 'sm')}<span class="lbl">Kembali</span>`;
+  $('#backBtn').addEventListener('click', appBack);
+  window.DepaiTheme?.mount();
   $('#menuBtn').addEventListener('click', () => shell.classList.add('drawer'));
   $('#scrim').addEventListener('click', () => shell.classList.remove('drawer'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') shell.classList.remove('drawer'); });
@@ -118,12 +138,21 @@ async function boot() {
   if (!me) return;
   if (state.settings.sidebar_collapsed && innerWidth > 900) shell.classList.add('collapsed');
   if (state.settings.reduced_motion) document.body.classList.add('reduced-motion');
+  // Theme: the account preference wins on a new device; local changes are saved to the account.
+  const T = window.DepaiTheme;
+  const saved = state.settings.preferences?.theme;
+  if (T && saved && saved !== T.get()) T.set(saved, { silent: true });
+  addEventListener('depai:theme-pref', (e) => {
+    const preferences = { ...(state.settings.preferences || {}), theme: e.detail };
+    state.settings.preferences = preferences;
+    api('/account/settings', { method: 'PATCH', body: { preferences } }).catch(() => {});
+  });
   renderSidebar();
   if (state.settings.sidebar_collapsed) $('#sbCollapse').innerHTML = icon('chevronRight');
   if (!me.user.email_verified) toast('Your e-mail is not verified yet. Check your inbox or resend from Security.', 'info', 7000);
   const qp = new URLSearchParams(location.search);
   if (qp.get('github')) { toast(qp.get('github') === 'connected' ? 'GitHub connected' : `GitHub: ${qp.get('github')}`, qp.get('github') === 'connected' ? 'ok' : 'err'); history.replaceState(null, '', '/app' + location.hash); }
-  addEventListener('hashchange', route);
+  addEventListener('hashchange', onHashChange);
   route();
 }
 export function refreshSidebar() { renderSidebar(); route.__noop; const r = parseHash(); $$('.sb-item', sidebar).forEach((a) => a.classList.toggle('active', a.dataset.route === r.name)); }

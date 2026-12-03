@@ -32,7 +32,7 @@ const P = {
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
-  chevronLeft: '<path d="m15 18-6-6 6-6"/>', chevronRight: '<path d="m9 18 6-6-6-6"/>', chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  chevronLeft: '<path d="m15 18-6-6 6-6"/>', arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>', arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>', chevronRight: '<path d="m9 18 6-6-6-6"/>', chevronDown: '<path d="m6 9 6 6 6-6"/>',
   send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   paperclip: '<path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
@@ -63,6 +63,29 @@ const P = {
   package: '<path d="m16.5 9.4-9-5.2M21 16V8l-9-5-9 5v8l9 5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
 };
 export function icon(name, cls = '') { return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || P.info}</svg>`; }
+
+/* ------------------------------ Back navigation ----------------------------- */
+/** Remember where the user came from (e.g. the exact app feature) before leaving the page. */
+export function rememberReturn(url = location.href) { try { sessionStorage.setItem('depai_return', url); } catch {} }
+/** Return to the page the user came from (same site only), otherwise to `fallback`. */
+export function goBack(fallback = '/') {
+  let target = '';
+  try { target = sessionStorage.getItem('depai_return') || ''; } catch {}
+  if (!target && document.referrer) target = document.referrer;
+  try {
+    const u = new URL(target, location.href);
+    if (u.origin === location.origin && u.pathname !== location.pathname) { sessionStorage.removeItem('depai_return'); location.href = u.href; return; }
+  } catch {}
+  location.href = fallback;
+}
+/** Wire every [data-back] button (label "Kembali", optional data-fallback). */
+export function mountBackButtons(root = document, fallback) {
+  root.querySelectorAll('[data-back]:not([data-back-ready])').forEach((b) => {
+    b.setAttribute('data-back-ready', '');
+    if (!b.innerHTML.trim()) b.innerHTML = `${icon('arrowLeft', 'sm')}<span class="lbl">Kembali</span>`;
+    b.addEventListener('click', (e) => { e.preventDefault(); goBack(b.dataset.fallback || fallback || '/'); });
+  });
+}
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);

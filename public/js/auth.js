@@ -1,4 +1,5 @@
-import { api, setCsrf, icon, esc, $, toast } from './core.js';
+import { api, setCsrf, icon, esc, $, toast, mountBackButtons } from './core.js';
+mountBackButtons();
 
 $('#logo').innerHTML = icon('logo');
 const view = $('#view');

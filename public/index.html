@@ -9,6 +9,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.min.css">
 <link rel="stylesheet" href="/css/base.css">
+<script src="/js/theme.js"></script>
 <script src="/js/nozoom.js"></script>
 <link rel="stylesheet" href="/css/landing.css">
 </head>
@@ -19,6 +20,7 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#home">Home</a><a href="#features">Features</a><a href="#models">AI Models</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a><a href="/docs">Documentation</a>
     </nav>
+    <div class="hide-sm" data-theme-switch data-compact></div>
     <div class="nav-cta" data-auth-cta>
       <a class="btn ghost" href="/auth?view=login">Login</a>
       <a class="btn primary" href="/auth?view=register">Get Started</a>
@@ -28,6 +30,7 @@
 </header>
 <div class="mobile-menu" id="mobileMenu">
   <a href="#home">Home</a><a href="#features">Features</a><a href="#models">AI Models</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a><a href="/docs">Documentation</a>
+  <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="hint">Tema</span><div data-theme-switch></div></div>
   <div class="row" data-auth-cta><a class="btn" href="/auth?view=login">Login</a><a class="btn primary" href="/auth?view=register">Get Started</a></div>
 </div>
 
