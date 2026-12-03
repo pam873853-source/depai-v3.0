@@ -10,6 +10,7 @@ const missingEnv = assertCoreEnv();
 if (missingEnv.length) console.warn('[depai] missing required env:', missingEnv.join(', '));
 const root = new Hono();
 root.use('*', async (c, next) => { await next(); for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!c.res.headers.has(k)) c.res.headers.set(k, v); });
+root.get('/health', (c) => c.redirect('/api/health', 302));
 root.route('/', api);
 const PAGES: Record<string, string> = { '/': 'index.html', '/auth': 'auth.html', '/app': 'app.html', '/docs': 'docs.html' };
 root.use('*', async (c, next) => {

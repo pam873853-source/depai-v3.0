@@ -84,7 +84,14 @@ export async function api(path, opts = {}) {
   if (opts.raw) { if (!res.ok) throw await toErr(res); return res; }
   if (res.status === 401 && !opts.allow401) { if (location.pathname.startsWith('/app')) location.href = '/auth?view=login&next=' + encodeURIComponent(location.pathname + location.hash); throw new ApiError('Authentication required', 401); }
   const data = res.headers.get('content-type')?.includes('json') ? await res.json() : await res.text();
-  if (!res.ok) throw new ApiError(data?.error || `Request failed (${res.status})`, res.status, data?.code, data?.details);
+  if (!res.ok) {
+    if (typeof data === 'string') {
+      const vercel = res.headers.get('x-vercel-error');
+      const ref = res.headers.get('x-vercel-id');
+      throw new ApiError(vercel ? `Server function crashed (${vercel}). Check Vercel → Logs${ref ? ' — ref ' + ref : ''}.` : `Request failed (${res.status})${data ? ': ' + data.slice(0, 160) : ''}`, res.status, vercel || 'http_error');
+    }
+    throw new ApiError(data?.error || `Request failed (${res.status})`, res.status, data?.code, data?.details);
+  }
   return data;
 }
 async function toErr(res) { let d = null; try { d = await res.json(); } catch {} return new ApiError(d?.error || `Request failed (${res.status})`, res.status, d?.code); }
