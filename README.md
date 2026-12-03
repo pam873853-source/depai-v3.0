@@ -4,7 +4,7 @@ Platform AI Agent multi-model: chat → agent merencanakan, membuat/mengedit fil
 
 - **Frontend**: HTML5, CSS3, JavaScript ES modules (tanpa build step), Monaco Editor, marked + DOMPurify, highlight.js, Chart.js, streaming SSE.
 - **Backend**: Node.js + TypeScript, Hono (satu fungsi Vercel `api/index.ts`), adapter multi-model, OpenCode server API, GitHub OAuth + REST/Git Data API, ZIP engine aman, sandbox E2B.
-- **Database**: Neon PostgreSQL via `pg` + Drizzle `sql`, satu file `schema.sql` (42 tabel).
+- **Database**: Neon PostgreSQL via `pg` + Drizzle `sql`, satu file `db/schema.sql` (42 tabel).
 
 ## Struktur folder
 
@@ -31,7 +31,7 @@ depai-v3/
 │   └── routes/               # auth, oauth, providers, models, projects, conversations, runs, github, analytics, account, system
 ├── scripts/migrate.ts        # Menjalankan schema.sql
 ├── tests/                    # node:test (unit + integrasi)
-├── schema.sql                # SATU file SQL lengkap
+├── db/schema.sql             # SATU file SQL lengkap (42 tabel)
 ├── vercel.json, .env.example, tsconfig.json, package.json
 ```
 
@@ -40,7 +40,7 @@ depai-v3/
 ```bash
 npm ci
 cp .env.example .env          # isi DATABASE_URL, SESSION_SECRET, ENCRYPTION_KEY, APP_URL=http://localhost:3000
-npm run db:migrate            # atau: psql "$DATABASE_URL" -f schema.sql
+npm run db:migrate            # atau: psql "$DATABASE_URL" -f db/schema.sql
 SANDBOX_PROVIDER=local npm run dev   # sandbox lokal hanya untuk development
 ```
 
@@ -49,7 +49,7 @@ Buka http://localhost:3000. Health check: `GET /api/health`.
 ## Test
 
 ```bash
-cp .env.test.example .env.test   # arahkan DATABASE_URL ke database test KOSONG lalu jalankan schema.sql di sana
+cp .env.test.example .env.test   # arahkan DATABASE_URL ke database test KOSONG lalu jalankan db/schema.sql di sana
 npm test
 npm run typecheck
 ```
@@ -58,7 +58,7 @@ Cakupan: enkripsi, path safety, kebijakan perintah sandbox, SSRF guard, ZIP (sli
 
 ## Deploy (GitHub → Vercel → Neon)
 
-1. **Neon**: buat project → salin *pooled connection string* → SQL Editor → tempel isi `schema.sql` → Run.
+1. **Neon**: buat project → salin *pooled connection string* → SQL Editor → tempel isi `db/schema.sql` → Run.
 2. **GitHub**: push repo ini.
 3. **Vercel**: Add New Project → import repo → Framework *Other* (vercel.json sudah mengatur output `public`, fungsi `api/index.ts` maxDuration 300, rewrites, header keamanan/CSP).
 4. **Environment variables** (lihat `.env.example`): minimal `DATABASE_URL`, `SESSION_SECRET` (`openssl rand -base64 48`), `ENCRYPTION_KEY` (`openssl rand -base64 32`), `APP_URL`. Untuk terminal/build/test: `SANDBOX_PROVIDER=e2b`, `SANDBOX_API_KEY`. Paket Hobby (60 s): set `AGENT_TIME_BUDGET_MS=50000`.

@@ -1,7 +1,23 @@
 -- =============================================================================
 --  DEPAI V3.0 — Complete Database Schema (Neon Serverless PostgreSQL)
---  Single file. Run top-to-bottom:  psql "$DATABASE_URL" -f schema.sql
+--  Single file: db/schema.sql. Run top-to-bottom:  psql "$DATABASE_URL" -f db/schema.sql
+--  (or paste the whole file into the Neon SQL Editor, or `npm run db:migrate`).
 --  The script is idempotent: it can be executed again safely (IF NOT EXISTS).
+--
+--  TABLES (42)
+--    Auth & users ....... users, user_profiles, user_settings, user_sessions, oauth_accounts,
+--                         oauth_states, email_verifications, password_resets
+--    AI providers ....... api_providers, api_credentials, ai_models, user_model_preferences,
+--                         api_request_logs
+--    Projects ........... projects, project_files, project_versions, project_tasks,
+--                         workspace_sessions, workspace_files
+--    Chat ............... conversations, messages, message_attachments
+--    Agent .............. agent_runs, agent_events, agent_tool_calls, terminal_logs, build_logs
+--    ZIP ................ zip_uploads, zip_archives
+--    GitHub ............. github_connections, github_repositories, github_commits, github_push_logs
+--    Usage & analytics .. token_usage, usage_analytics
+--    Platform ........... notifications, audit_logs, rate_limit_buckets, system_settings
+--    Billing ............ subscription_plans, user_subscriptions, billing_transactions
 --
 --  Security rules applied throughout:
 --    * No plaintext passwords  -> users.password_hash (bcrypt)

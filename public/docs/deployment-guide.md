@@ -1,7 +1,7 @@
 # Deployment Guide (GitHub → Vercel → Neon)
 
 1. Push this repository to GitHub.
-2. Create the Neon database and run `schema.sql` (see Database Setup).
+2. Create the Neon database and run `db/schema.sql` (see Database Setup).
 3. Vercel → **Add New Project** → import the repo. Framework preset **Other**. `vercel.json` already sets the output directory (`public`), the API function (`api/index.ts`, `maxDuration: 300`) and security headers.
 4. Add environment variables (Project → Settings → Environment Variables): at least `DATABASE_URL`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `APP_URL`, plus `SANDBOX_PROVIDER=e2b` + `SANDBOX_API_KEY` for terminal/build/test, GitHub OAuth vars and any shared provider keys.
 5. Deploy. Check `https://YOUR_APP/api/health` → `{"ok":true,"db":true}`.
