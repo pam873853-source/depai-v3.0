@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Documentation — DEPAI V3.0</title><meta name="theme-color" content="#090909">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css">
+<link rel="stylesheet" href="/css/base.css">
+<style>
+  .dtop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: rgba(9,9,9,.8); backdrop-filter: blur(12px); }
+  .dtop .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; } .dtop .sp { flex: 1; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--text); color: #0a0a0a; }
+  .dwrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; gap: 36px; padding: 28px 20px 80px; }
+  .toc { position: sticky; top: 76px; align-self: start; display: flex; flex-direction: column; gap: 2px; max-height: calc(100dvh - 100px); overflow: auto; }
+  .toc .lbl { font-size: 11.5px; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; margin: 0 10px 8px; }
+  .toc a { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 14px; transition: background .15s, color .15s; }
+  .toc a:hover { color: var(--text); background: var(--secondary); } .toc a.on { color: var(--text); background: var(--card); box-shadow: inset 2px 0 0 var(--blue); }
+  .doc { min-width: 0; } .doc section { padding: 8px 0 34px; border-bottom: 1px solid var(--border); margin-bottom: 30px; scroll-margin-top: 80px; }
+  .doc section h1 { font-size: 26px; margin: 0 0 16px; } .doc section h2 { font-size: 18px; margin-top: 26px; } .doc .md { font-size: 15px; line-height: 1.7; color: #dcdcdc; }
+  .doc .md th, .doc .md td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; } .doc .md th { background: var(--card); }
+  #tocBtn { display: none; }
+  @media (max-width: 900px) {
+    .dwrap { grid-template-columns: 1fr; gap: 0; padding-top: 16px; }
+    #tocBtn { display: inline-flex; }
+    .toc { display: none; position: fixed; inset: 58px 0 auto 0; max-height: 70dvh; background: var(--sidebar); border-bottom: 1px solid var(--border); padding: 12px; z-index: 19; }
+    .toc.open { display: flex; } .doc section h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<header class="dtop">
+  <a href="/" class="brand"><span class="brand-mark" id="logo"></span>DEPAI <span class="badge blue">Docs</span></a>
+  <span class="sp"></span>
+  <button class="btn ghost sm" id="tocBtn" aria-expanded="false" aria-controls="toc">Contents</button>
+  <a class="btn sm" href="/app" id="appLink">Open app</a>
+</header>
+<div class="dwrap">
+  <nav class="toc" id="toc" aria-label="Documentation"><div class="lbl">Documentation</div></nav>
+  <main class="doc" id="doc"><div class="skeleton" style="height:28px;width:40%"></div><div class="skeleton" style="height:14px;margin-top:16px"></div><div class="skeleton" style="height:14px;margin-top:8px;width:80%"></div></main>
+</div>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@14.1.3/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.3/dist/purify.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script type="module" src="/js/docs.js"></script>
+</body>
+</html>

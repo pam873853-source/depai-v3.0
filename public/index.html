@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEPAI V3.0 — Advanced Multi-Model AI Agent Platform</title>
+<meta name="description" content="DEPAI V3.0 adalah platform AI Agent multi-model untuk membangun aplikasi, menulis kode, mengelola proyek dan mengotomatisasi GitHub melalui percakapan.">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.min.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="container nav-in">
+    <a href="/" class="brand" aria-label="DEPAI V3.0 home"><span class="brand-mark"><i data-i="logo"></i></span>DEPAI <small>V3.0</small></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#home">Home</a><a href="#features">Features</a><a href="#models">AI Models</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a><a href="/docs">Documentation</a>
+    </nav>
+    <div class="nav-cta" data-auth-cta>
+      <a class="btn ghost" href="/auth?view=login">Login</a>
+      <a class="btn primary" href="/auth?view=register">Get Started</a>
+    </div>
+    <button class="btn ghost icon-btn nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><i data-i="menu"></i></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">Home</a><a href="#features">Features</a><a href="#models">AI Models</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a><a href="/docs">Documentation</a>
+  <div class="row" data-auth-cta><a class="btn" href="/auth?view=login">Login</a><a class="btn primary" href="/auth?view=register">Get Started</a></div>
+</div>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container hero-grid">
+    <div>
+      <span class="badge blue reveal"><span class="dot ok live"></span>Multi-model AI Agent Platform</span>
+      <h1 class="reveal" style="--d:.05s;margin-top:18px">Your AI Agent.<br>Your Ideas.<br><span>Your Creation.</span></h1>
+      <p class="sub reveal" style="--d:.1s">DEPAI V3.0 adalah platform AI Agent multi-model yang membantu kamu membangun aplikasi, menulis kode, mengelola proyek, mengotomatisasi GitHub, dan menyelesaikan berbagai pekerjaan hanya melalui percakapan.</p>
+      <div class="actions reveal" style="--d:.15s">
+        <a class="btn primary lg" href="/auth?view=register" data-start>Start Building <i data-i="chevronRight"></i></a>
+        <a class="btn lg" href="#features">Explore Features</a>
+      </div>
+      <div class="hero-meta reveal" style="--d:.2s">
+        <span><i data-i="cpu"></i>OpenCode, OpenRouter, OpenAI, Anthropic, Gemini &amp; more</span>
+        <span><i data-i="github"></i>GitHub OAuth</span>
+        <span><i data-i="zip"></i>ZIP in / ZIP out</span>
+      </div>
+    </div>
+    <div class="reveal from-right" style="--d:.1s">
+      <div class="demo" id="demo" aria-label="Animated product demo">
+        <div class="demo-head"><div class="lights"><i></i><i></i><i></i></div><span class="muted" style="font-size:13px">DEPAI Agent</span>
+          <span class="badge warn" style="margin-left:auto" title="This is an illustrative animation, not live output">DEMO · animation</span></div>
+        <div class="demo-body" id="demoBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES OVERVIEW -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow reveal"><i data-i="sparkle"></i>Features Overview</span><h2 class="reveal">Everything an AI engineer needs, in one workspace</h2>
+      <p class="reveal">From a single prompt to a tested project, a downloadable ZIP and a GitHub commit — with every step executed for real.</p></div>
+    <div class="grid-3">
+      <div class="feat reveal"><div class="ic"><i data-i="cpu"></i></div><h3>Multi-Model AI</h3><p>Connect OpenCode, OpenRouter, OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, Llama and any OpenAI-compatible endpoint.</p></div>
+      <div class="feat reveal" style="--d:.05s"><div class="ic"><i data-i="code"></i></div><h3>AI Coding Agent</h3><p>Plans, creates folders and files, runs commands in an isolated sandbox, tests, fixes errors and summarises the result.</p></div>
+      <div class="feat reveal" style="--d:.1s"><div class="ic"><i data-i="box"></i></div><h3>OpenCode Integration</h3><p>Use your own OpenCode server through its official HTTP API — sessions, models and streaming events.</p></div>
+      <div class="feat reveal"><div class="ic"><i data-i="github"></i></div><h3>GitHub Automation</h3><p>OAuth connect, import repositories, create repos, review changes and push commits — never silently.</p></div>
+      <div class="feat reveal" style="--d:.05s"><div class="ic"><i data-i="layers"></i></div><h3>Project Builder</h3><p>Structure adapts to the project type: web apps, REST APIs, CLIs, bots, Python, full-stack and more.</p></div>
+      <div class="feat reveal" style="--d:.1s"><div class="ic"><i data-i="zip"></i></div><h3>ZIP Upload &amp; Download</h3><p>Safe ZIP import (zip-slip, symlink and zip-bomb protection) and clean ZIP export without secrets.</p></div>
+      <div class="feat reveal"><div class="ic"><i data-i="chat"></i></div><h3>Real-Time Chat</h3><p>Streaming responses, Markdown, syntax highlighting, stop, regenerate, edit prompt and full history.</p></div>
+      <div class="feat reveal" style="--d:.05s"><div class="ic"><i data-i="plug"></i></div><h3>API Integration</h3><p>Bring your own keys. Keys are encrypted server-side with AES-256-GCM and never sent back to the browser.</p></div>
+      <div class="feat reveal" style="--d:.1s"><div class="ic"><i data-i="shield"></i></div><h3>Security First</h3><p>HttpOnly sessions, CSRF tokens, rate limiting, audit logs, input validation and sandboxed execution.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTI MODEL -->
+<section class="section" id="models" style="padding-top:40px">
+  <div class="container split">
+    <div class="reveal from-left">
+      <span class="eyebrow"><i data-i="route"></i>Multi-Model AI</span>
+      <h2>One agent, every model you have access to</h2>
+      <p>DEPAI only shows models your connected providers actually expose. The smart router picks a model based on task type, tool calling, context window, cost, speed and your favourites — and always tells you why.</p>
+      <div class="modes">
+        <span class="badge">Auto</span><span class="badge">Coding</span><span class="badge">Debug</span><span class="badge">Planning</span><span class="badge">Agent</span><span class="badge">General Assistant</span><span class="badge">Fast</span><span class="badge">Deep Reasoning</span>
+      </div>
+      <ul class="checks">
+        <li><i data-i="check"></i>Model selector with provider, model ID, context window, tool calling, vision and availability</li>
+        <li><i data-i="check"></i>Search, favourites, recently used, refresh, custom model IDs and custom endpoints</li>
+        <li><i data-i="check"></i>If a model fails you get fallback choices — DEPAI never switches models silently</li>
+      </ul>
+    </div>
+    <div class="reveal from-right">
+      <div class="provider-grid">
+        <div class="prov"><b>OpenCode</b><small>Server API</small></div><div class="prov"><b>OpenRouter</b><small>OpenAI-compatible</small></div>
+        <div class="prov"><b>Anthropic</b><small>Messages API</small></div><div class="prov"><b>OpenAI</b><small>Chat Completions</small></div>
+        <div class="prov"><b>Google Gemini</b><small>OpenAI-compatible</small></div><div class="prov"><b>DeepSeek</b><small>OpenAI-compatible</small></div>
+        <div class="prov"><b>Qwen</b><small>DashScope</small></div><div class="prov"><b>Mistral</b><small>OpenAI-compatible</small></div>
+        <div class="prov"><b>Meta Llama</b><small>via Groq / Together</small></div><div class="prov"><b>Custom</b><small>Any endpoint</small></div>
+      </div>
+      <p class="hint" style="margin-top:10px">Providers are adapters. Which models are available depends on the keys you connect.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CODING AGENT -->
+<section class="section" id="agent">
+  <div class="container split rev">
+    <div class="reveal from-right">
+      <span class="eyebrow"><i data-i="bot"></i>AI Coding Agent</span>
+      <h2>From request to working project</h2>
+      <p>The agent understands your request, plans, builds a folder structure that fits the project, writes complete files, installs dependencies, runs tests in an isolated sandbox, fixes errors and prepares a ZIP — then offers to push to GitHub.</p>
+      <ul class="checks">
+        <li><i data-i="check"></i>Reads and updates existing projects without removing features</li>
+        <li><i data-i="check"></i>Deletions always require your approval</li>
+        <li><i data-i="check"></i>Activity panel driven by real backend events — no fake progress</li>
+      </ul>
+    </div>
+    <div class="reveal from-left"><div class="panel"><div class="term"><span class="d"># agent activity (event types)</span>
+<span class="b">planning</span>        update_plan → 6 steps
+<span class="b">creating_files</span>  src/server.js, src/routes/…
+<span class="b">running_terminal</span> npm install
+<span class="b">testing</span>         npm test
+<span class="y">debugging</span>       fix failing assertion
+<span class="b">testing</span>         npm test <span class="g">✓ pass</span>
+<span class="g">completed</span>       summary + ZIP + push offer</div></div></div>
+  </div>
+</section>
+
+<!-- OPENCODE -->
+<section class="section" id="opencode">
+  <div class="container split">
+    <div class="reveal from-left">
+      <span class="eyebrow"><i data-i="box"></i>OpenCode Integration</span>
+      <h2>Bring your OpenCode server</h2>
+      <p>Point DEPAI at an <code>opencode serve</code> instance. DEPAI tests the connection, lists the providers and models that server is actually configured for, and can run tasks through OpenCode sessions with live event streaming.</p>
+      <ul class="checks">
+        <li><i data-i="check"></i>Server URL, password (HTTP Basic) and Test Connection</li>
+        <li><i data-i="check"></i>An API key alone never implies access to every model</li>
+        <li><i data-i="check"></i>Choose the DEPAI engine or the OpenCode engine per task</li>
+      </ul>
+    </div>
+    <div class="reveal from-right"><div class="panel"><div class="term"><span class="d">$</span> OPENCODE_SERVER_PASSWORD=*** opencode serve --port 4096
+<span class="d">→ DEPAI · API Connections · OpenCode</span>
+  URL      https://opencode.your-host.dev
+  Status   <span class="g">● connected</span>
+  Models   listed from /config/providers</div></div></div>
+  </div>
+</section>
+
+<!-- GITHUB -->
+<section class="section" id="github">
+  <div class="container split rev">
+    <div class="reveal from-right">
+      <span class="eyebrow"><i data-i="github"></i>GitHub Automation</span>
+      <h2>Commits you approve, pushed for you</h2>
+      <p>Connect GitHub with OAuth — DEPAI never asks for your password. Paste a repository URL in chat to import it, let the agent improve it, review the change list and push with an auto-generated commit message.</p>
+      <ul class="checks">
+        <li><i data-i="check"></i>Connect / disconnect, repository list, create and import</li>
+        <li><i data-i="check"></i>First push to a repository always asks for confirmation</li>
+        <li><i data-i="check"></i>Auto Push, Auto Commit, default branch, commit template, new branch</li>
+      </ul>
+    </div>
+    <div class="reveal from-left"><div class="panel col">
+      <div class="row between"><span class="row"><i data-i="branch"></i><b style="font-size:14px">owner/my-api · main</b></span><span class="badge">example</span></div>
+      <div class="term"><span class="g">A</span> src/routes/users.js
+<span class="y">M</span> src/server.js
+<span class="y">M</span> README.md
+<span class="d">message:</span> depai: add users REST endpoints</div>
+      <div class="row"><button class="btn primary sm" tabindex="-1" aria-hidden="true" disabled>Push to GitHub</button><span class="hint">Illustration of the push review step</span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- PROJECT BUILDER + ZIP -->
+<section class="section" id="builder">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow reveal"><i data-i="layers"></i>Project Builder · ZIP</span><h2 class="reveal">Upload a ZIP. Get a better project back.</h2>
+      <p class="reveal">Attach a ZIP with the paperclip. DEPAI validates and safely extracts it, analyses languages, frameworks and scripts — and never executes uploaded files automatically.</p></div>
+    <div class="grid-3">
+      <div class="feat reveal"><div class="ic"><i data-i="upload"></i></div><h3>ZIP Upload</h3><p>Size, entry-count and extracted-size limits; zip-slip, absolute path, symlink and zip-bomb protection; blocked executables.</p></div>
+      <div class="feat reveal" style="--d:.05s"><div class="ic"><i data-i="eye"></i></div><h3>Analysis</h3><p>Folder tree, primary language, frameworks, dependencies, scripts, entry points and config files.</p></div>
+      <div class="feat reveal" style="--d:.1s"><div class="ic"><i data-i="download"></i></div><h3>ZIP Download</h3><p>Excludes .env, keys, node_modules, VCS and temp files. Preview the file list before downloading.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- REAL TIME CHAT + API + SECURITY -->
+<section class="section" id="chat" style="padding-top:20px">
+  <div class="container grid-3">
+    <div class="feat reveal"><div class="ic"><i data-i="chat"></i></div><h3>Real-Time Chat</h3><p>Server-Sent Events streaming, stop generation, regenerate, edit prompt, rename and delete conversations, project context and attachments.</p></div>
+    <div class="feat reveal" style="--d:.05s" id="api"><div class="ic"><i data-i="key"></i></div><h3>API Integration</h3><p>Add, edit, delete and test provider keys. Only the last four characters are ever shown again.</p></div>
+    <div class="feat reveal" style="--d:.1s" id="security"><div class="ic"><i data-i="lock"></i></div><h3>Security</h3><p>bcrypt password hashing, HttpOnly secure cookies, CSRF protection, DB-backed rate limits, audit logs and per-user data isolation.</p></div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow reveal"><i data-i="route"></i>AI Workflow</span><h2 class="reveal">How a prompt becomes a project</h2>
+      <p class="reveal">The path every request takes through DEPAI — from your prompt to a finished, pushed project.</p></div>
+    <div class="flow-wrap reveal scale"><div class="flow" id="flow"></div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow reveal"><i data-i="briefcase"></i>Pricing Plans</span><h2 class="reveal">Simple plans. Bring your own AI keys.</h2>
+      <p class="reveal">Plan limits (projects, monthly agent runs) are enforced by the backend. Model usage is billed by your AI provider.</p></div>
+    <div class="plans" id="plans"><div class="plan skeleton" style="height:360px"></div><div class="plan skeleton" style="height:360px"></div><div class="plan skeleton" style="height:360px"></div></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow reveal"><i data-i="info"></i>FAQ</span><h2 class="reveal">Frequently asked questions</h2></div>
+    <div class="faq">
+      <details class="reveal"><summary>Do I need my own AI API keys?<i data-i="chevronDown"></i></summary><p>Yes, unless the operator of this DEPAI instance configured shared server keys. Add keys under API Connections; they are encrypted with AES-256-GCM and never returned to the browser.</p></details>
+      <details class="reveal"><summary>Where does code actually run?<i data-i="chevronDown"></i></summary><p>Never on the Vercel function itself. Terminal commands, installs, builds and tests run in an isolated sandbox (E2B in production). If no sandbox is configured, the agent can still write code but cannot execute it — and says so.</p></details>
+      <details class="reveal"><summary>Will DEPAI push to GitHub without asking?<i data-i="chevronDown"></i></summary><p>No. The first push to a repository always requires confirmation, and DEPAI only pushes to the repository you linked to the project.</p></details>
+      <details class="reveal"><summary>Is it safe to upload a ZIP?<i data-i="chevronDown"></i></summary><p>ZIPs are validated and extracted in memory with strict limits and protections against path traversal, symlinks and zip bombs. Uploaded files are stored as project files and are never executed automatically.</p></details>
+      <details class="reveal"><summary>Which models can I use?<i data-i="chevronDown"></i></summary><p>Any model your connected providers expose: OpenCode, OpenRouter, OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, Llama via Groq/Together, or any OpenAI-compatible custom endpoint.</p></details>
+      <details class="reveal"><summary>Can I self-host?<i data-i="chevronDown"></i></summary><p>Yes. DEPAI is deployed with Vercel + Neon PostgreSQL + GitHub. The full source, schema.sql and deployment guides are included.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px">
+  <div class="container"><div class="cta-band reveal scale"><h2>Start building with your AI agent</h2><p class="muted">Create an account, connect a model provider and describe what you want to build.</p>
+    <div class="row wrap" style="justify-content:center"><a class="btn primary lg" href="/auth?view=register" data-start>Start Building</a><a class="btn lg" href="/docs">Read the docs</a></div></div></div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="col" style="gap:12px"><a href="/" class="brand"><span class="brand-mark"><i data-i="logo"></i></span>DEPAI <small>V3.0</small></a><p class="muted" style="font-size:14px;max-width:320px">Advanced multi-model AI agent platform for building, shipping and maintaining software through conversation.</p></div>
+      <div><h4>Product</h4><a href="#features">Features</a><a href="#models">AI Models</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a></div>
+      <div><h4>Resources</h4><a href="/docs">Documentation</a><a href="/docs#deployment-guide">Deployment</a><a href="/docs#troubleshooting">Troubleshooting</a><a href="/api/health">API health</a></div>
+      <div><h4>Account</h4><a href="/auth?view=login">Login</a><a href="/auth?view=register">Register</a><a href="/app">Dashboard</a></div>
+    </div>
+    <div class="foot-bottom"><span>© <span id="yr"></span> DEPAI V3.0</span><span>Vercel · Neon PostgreSQL · GitHub</span></div>
+  </div>
+</footer>
+<script type="module" src="/js/landing.js"></script>
+</body>
+</html>
