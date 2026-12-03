@@ -6,11 +6,23 @@ import { sandboxStatus } from '../sandbox/index.js';
 /** Public endpoints. Never return secrets or raw environment values — only booleans. */
 export const system = new Hono();
 
+const REQUIRED_TABLES = ['users','user_profiles','user_settings','user_sessions','oauth_accounts','oauth_states','email_verifications','password_resets',
+  'api_providers','api_credentials','ai_models','user_model_preferences','api_request_logs','projects','project_files','project_versions','project_tasks',
+  'workspace_sessions','workspace_files','conversations','messages','message_attachments','agent_runs','agent_events','agent_tool_calls','terminal_logs',
+  'build_logs','zip_uploads','zip_archives','github_connections','github_repositories','github_commits','github_push_logs','token_usage','usage_analytics',
+  'notifications','audit_logs','rate_limit_buckets','system_settings','subscription_plans','user_subscriptions','billing_transactions'];
+
 system.get('/health', async (c) => {
   const t0 = Date.now();
   let db = false; let dbError: string | null = null;
-  try { await q1(sql`SELECT 1 AS ok`); db = true; } catch (e: any) { dbError = env.isProd ? 'unavailable' : e.message; }
-  return c.json({ ok: db, db, db_error: dbError, latency_ms: Date.now() - t0, version: '3.0.0', time: new Date().toISOString() }, db ? 200 : 503);
+  let schemaOk = false; let missing: string[] = [];
+  try {
+    await q1(sql`SELECT 1 AS ok`); db = true;
+    const rows = await q<{ t: string }>(sql`SELECT t FROM jsonb_array_elements_text(${JSON.stringify(REQUIRED_TABLES)}::jsonb) AS t WHERE to_regclass(t) IS NULL`);
+    missing = rows.map((r) => r.t); schemaOk = missing.length === 0;
+  } catch (e: any) { dbError = env.isProd ? 'unavailable' : e.message; }
+  const ok = db && schemaOk;
+  return c.json({ ok, db, schema: schemaOk, missing_tables: missing, db_error: dbError, latency_ms: Date.now() - t0, version: '3.0.0', time: new Date().toISOString() }, ok ? 200 : 503);
 });
 
 system.get('/public/plans', async (c) => {

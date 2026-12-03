@@ -161,7 +161,7 @@ CREATE TABLE IF NOT EXISTS github_connections (
   access_token_encrypted   TEXT NOT NULL,                   -- AES-256-GCM
   refresh_token_encrypted  TEXT,
   token_expires_at         TIMESTAMPTZ,
-  scopes                   TEXT[] NOT NULL DEFAULT '{}',
+  scopes                   TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
   connected_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
   last_used_at             TIMESTAMPTZ,
   created_at               TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS api_providers (
   docs_url          TEXT,
   is_builtin        BOOLEAN NOT NULL DEFAULT true,
   is_enabled        BOOLEAN NOT NULL DEFAULT true,
-  metadata          JSONB NOT NULL DEFAULT '{}'::jsonb,
+  metadata          JSONB NOT NULL DEFAULT jsonb_build_object(),
   created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -211,7 +211,7 @@ CREATE TABLE IF NOT EXISTS api_credentials (
   api_key_encrypted  TEXT,                                   -- AES-256-GCM, never returned to frontend
   key_last4          VARCHAR(8),                             -- display hint only
   base_url           TEXT,                                   -- custom endpoint override
-  extra_config       JSONB NOT NULL DEFAULT '{}'::jsonb,     -- non-secret options
+  extra_config       JSONB NOT NULL DEFAULT jsonb_build_object(),     -- non-secret options
   status             connection_status NOT NULL DEFAULT 'untested',
   last_tested_at     TIMESTAMPTZ,
   last_error         TEXT,
@@ -236,7 +236,7 @@ CREATE TABLE IF NOT EXISTS ai_models (
   output_cost_per_mtok NUMERIC(12,6),
   is_available      BOOLEAN NOT NULL DEFAULT true,
   last_seen_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-  metadata          JSONB NOT NULL DEFAULT '{}'::jsonb,
+  metadata          JSONB NOT NULL DEFAULT jsonb_build_object(),
   created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -275,7 +275,7 @@ CREATE TABLE IF NOT EXISTS projects (
   github_full_name       VARCHAR(255),
   github_branch          VARCHAR(255),
   github_push_authorized BOOLEAN NOT NULL DEFAULT false,      -- user approved pushes to this repo
-  github_last_manifest   JSONB,                               -- {path: sha} of last pushed tree
+  github_last_manifest   JSONB,                               -- map path -> sha of last pushed tree
   total_files            INTEGER NOT NULL DEFAULT 0 CHECK (total_files >= 0),
   total_bytes            BIGINT NOT NULL DEFAULT 0 CHECK (total_bytes >= 0),
   last_activity_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -309,8 +309,8 @@ CREATE TABLE IF NOT EXISTS project_versions (
   version_number  INTEGER NOT NULL CHECK (version_number > 0),
   source          VARCHAR(16) NOT NULL CHECK (source IN ('agent','user','zip','github','restore')),
   summary         TEXT NOT NULL DEFAULT '',
-  manifest        JSONB NOT NULL DEFAULT '{}'::jsonb,           -- {path: sha256}
-  changes         JSONB NOT NULL DEFAULT '[]'::jsonb,           -- [{path, action}]
+  manifest        JSONB NOT NULL DEFAULT jsonb_build_object(),           -- map path -> sha256
+  changes         JSONB NOT NULL DEFAULT jsonb_build_array(),           -- list of (path, action)
   agent_run_id    UUID,                                         -- FK added after agent_runs exists
   created_by      UUID REFERENCES users(id) ON DELETE SET NULL,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -345,7 +345,7 @@ CREATE TABLE IF NOT EXISTS conversations (
   mode            agent_mode NOT NULL DEFAULT 'auto',
   model_id        UUID REFERENCES ai_models(id) ON DELETE SET NULL,
   is_pinned       BOOLEAN NOT NULL DEFAULT false,
-  metadata        JSONB NOT NULL DEFAULT '{}'::jsonb,
+  metadata        JSONB NOT NULL DEFAULT jsonb_build_object(),
   last_message_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -363,7 +363,7 @@ CREATE TABLE IF NOT EXISTS messages (
   status           VARCHAR(16) NOT NULL DEFAULT 'complete' CHECK (status IN ('streaming','complete','error','stopped')),
   prompt_tokens    BIGINT NOT NULL DEFAULT 0 CHECK (prompt_tokens >= 0),
   completion_tokens BIGINT NOT NULL DEFAULT 0 CHECK (completion_tokens >= 0),
-  metadata         JSONB NOT NULL DEFAULT '{}'::jsonb,
+  metadata         JSONB NOT NULL DEFAULT jsonb_build_object(),
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -398,8 +398,8 @@ CREATE TABLE IF NOT EXISTS agent_runs (
   mode             agent_mode NOT NULL DEFAULT 'agent',
   status           run_status NOT NULL DEFAULT 'queued',
   prompt           TEXT NOT NULL,
-  plan             JSONB NOT NULL DEFAULT '[]'::jsonb,
-  state            JSONB NOT NULL DEFAULT '{}'::jsonb,           -- resumable checkpoint (message history)
+  plan             JSONB NOT NULL DEFAULT jsonb_build_array(),
+  state            JSONB NOT NULL DEFAULT jsonb_build_object(),           -- resumable checkpoint (message history)
   step_count       INTEGER NOT NULL DEFAULT 0 CHECK (step_count >= 0),
   max_steps        INTEGER NOT NULL DEFAULT 40 CHECK (max_steps > 0),
   attempt          INTEGER NOT NULL DEFAULT 1 CHECK (attempt > 0),
@@ -424,7 +424,7 @@ CREATE TABLE IF NOT EXISTS agent_events (
   seq           INTEGER NOT NULL,
   type          VARCHAR(48) NOT NULL,                           -- thinking, planning, reading_files, creating_files, ...
   message       TEXT NOT NULL DEFAULT '',
-  data          JSONB NOT NULL DEFAULT '{}'::jsonb,
+  data          JSONB NOT NULL DEFAULT jsonb_build_object(),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (run_id, seq)
 );
@@ -435,7 +435,7 @@ CREATE TABLE IF NOT EXISTS agent_tool_calls (
   step            INTEGER NOT NULL,
   call_id         VARCHAR(128) NOT NULL,
   tool_name       VARCHAR(64) NOT NULL,
-  arguments       JSONB NOT NULL DEFAULT '{}'::jsonb,
+  arguments       JSONB NOT NULL DEFAULT jsonb_build_object(),
   result          JSONB,
   status          VARCHAR(16) NOT NULL DEFAULT 'running' CHECK (status IN ('running','success','error','needs_approval','approved','rejected')),
   duration_ms     INTEGER,
@@ -467,7 +467,7 @@ CREATE TABLE IF NOT EXISTS workspace_sessions (
   sandbox_id       VARCHAR(255),
   root_path        TEXT NOT NULL,
   status           VARCHAR(16) NOT NULL DEFAULT 'active' CHECK (status IN ('starting','active','stopped','error')),
-  synced_manifest  JSONB NOT NULL DEFAULT '{}'::jsonb,         -- {path: sha} last synced to sandbox
+  synced_manifest  JSONB NOT NULL DEFAULT jsonb_build_object(),         -- map path -> sha last synced to sandbox
   last_used_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   expires_at       TIMESTAMPTZ,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -527,7 +527,7 @@ CREATE TABLE IF NOT EXISTS zip_archives (
   file_count    INTEGER NOT NULL CHECK (file_count >= 0),
   size_bytes    BIGINT NOT NULL CHECK (size_bytes >= 0),
   sha256        CHAR(64) NOT NULL,
-  excluded      JSONB NOT NULL DEFAULT '[]'::jsonb,
+  excluded      JSONB NOT NULL DEFAULT jsonb_build_array(),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_zip_archives_user ON zip_archives(user_id, created_at DESC);
@@ -543,8 +543,8 @@ CREATE TABLE IF NOT EXISTS zip_uploads (
   entry_count       INTEGER NOT NULL DEFAULT 0,
   extracted_count   INTEGER NOT NULL DEFAULT 0,
   extracted_bytes   BIGINT NOT NULL DEFAULT 0,
-  skipped           JSONB NOT NULL DEFAULT '[]'::jsonb,         -- [{path, reason}]
-  analysis          JSONB NOT NULL DEFAULT '{}'::jsonb,         -- languages, frameworks, tree summary
+  skipped           JSONB NOT NULL DEFAULT jsonb_build_array(),         -- list of (path, reason)
+  analysis          JSONB NOT NULL DEFAULT jsonb_build_object(),         -- languages, frameworks, tree summary
   rejection_reason  TEXT,
   created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -673,11 +673,11 @@ CREATE TABLE IF NOT EXISTS user_settings (
   auto_push            BOOLEAN NOT NULL DEFAULT false,
   push_confirmation    BOOLEAN NOT NULL DEFAULT true,
   default_branch       VARCHAR(255) NOT NULL DEFAULT 'main',
-  commit_message_template VARCHAR(300) NOT NULL DEFAULT 'depai: {summary}',
+  commit_message_template VARCHAR(300) NOT NULL DEFAULT 'depai: ' || chr(123) || 'summary' || chr(125),
   reduced_motion       BOOLEAN NOT NULL DEFAULT false,
   sidebar_collapsed    BOOLEAN NOT NULL DEFAULT false,
   allow_agent_delete   BOOLEAN NOT NULL DEFAULT false,      -- agent deletions require approval when false
-  preferences          JSONB NOT NULL DEFAULT '{}'::jsonb,
+  preferences          JSONB NOT NULL DEFAULT jsonb_build_object(),
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -697,7 +697,7 @@ CREATE TABLE IF NOT EXISTS subscription_plans (
   monthly_agent_runs   INTEGER CHECK (monthly_agent_runs IS NULL OR monthly_agent_runs >= 0),   -- NULL = unlimited
   max_projects         INTEGER CHECK (max_projects IS NULL OR max_projects >= 0),
   max_upload_mb        INTEGER NOT NULL DEFAULT 4 CHECK (max_upload_mb > 0),
-  features             JSONB NOT NULL DEFAULT '[]'::jsonb,
+  features             JSONB NOT NULL DEFAULT jsonb_build_array(),
   is_active            BOOLEAN NOT NULL DEFAULT true,
   sort_order           INTEGER NOT NULL DEFAULT 0,
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -727,7 +727,7 @@ CREATE TABLE IF NOT EXISTS billing_transactions (
   status            VARCHAR(16) NOT NULL CHECK (status IN ('pending','succeeded','failed','refunded')),
   provider          VARCHAR(32) NOT NULL,
   external_ref      VARCHAR(255),
-  metadata          JSONB NOT NULL DEFAULT '{}'::jsonb,
+  metadata          JSONB NOT NULL DEFAULT jsonb_build_object(),
   created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (provider, external_ref)
 );
@@ -745,7 +745,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   target_id     VARCHAR(64),
   ip_address    INET,
   user_agent    TEXT,
-  metadata      JSONB NOT NULL DEFAULT '{}'::jsonb,        -- never contains secrets
+  metadata      JSONB NOT NULL DEFAULT jsonb_build_object(),        -- never contains secrets
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON audit_logs(user_id, created_at DESC);
@@ -764,44 +764,55 @@ CREATE TABLE IF NOT EXISTS system_settings (
 -- =============================================================================
 -- 16. updated_at TRIGGERS (attached to every table that has updated_at)
 -- =============================================================================
-DO $$
-DECLARE t TEXT;
-BEGIN
-  FOR t IN
-    SELECT c.table_name FROM information_schema.columns c
-    JOIN information_schema.tables tb ON tb.table_name = c.table_name AND tb.table_schema = c.table_schema
-    WHERE c.table_schema = current_schema() AND c.column_name = 'updated_at' AND tb.table_type = 'BASE TABLE'
-  LOOP
-    EXECUTE format('DROP TRIGGER IF EXISTS trg_%1$s_updated_at ON %1$I', t);
-    EXECUTE format('CREATE TRIGGER trg_%1$s_updated_at BEFORE UPDATE ON %1$I FOR EACH ROW EXECUTE FUNCTION set_updated_at()', t);
-  END LOOP;
-END $$;
+-- One plain statement per table (PostgreSQL 14+; Neon runs 14-18), no dynamic SQL.
+CREATE OR REPLACE TRIGGER trg_agent_runs_updated_at BEFORE UPDATE ON agent_runs FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_agent_tool_calls_updated_at BEFORE UPDATE ON agent_tool_calls FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_ai_models_updated_at BEFORE UPDATE ON ai_models FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_api_credentials_updated_at BEFORE UPDATE ON api_credentials FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_api_providers_updated_at BEFORE UPDATE ON api_providers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_conversations_updated_at BEFORE UPDATE ON conversations FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_github_connections_updated_at BEFORE UPDATE ON github_connections FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_github_repositories_updated_at BEFORE UPDATE ON github_repositories FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_messages_updated_at BEFORE UPDATE ON messages FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_oauth_accounts_updated_at BEFORE UPDATE ON oauth_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_project_files_updated_at BEFORE UPDATE ON project_files FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_project_tasks_updated_at BEFORE UPDATE ON project_tasks FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_projects_updated_at BEFORE UPDATE ON projects FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_subscription_plans_updated_at BEFORE UPDATE ON subscription_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_system_settings_updated_at BEFORE UPDATE ON system_settings FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_usage_analytics_updated_at BEFORE UPDATE ON usage_analytics FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_user_model_preferences_updated_at BEFORE UPDATE ON user_model_preferences FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_user_profiles_updated_at BEFORE UPDATE ON user_profiles FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_user_settings_updated_at BEFORE UPDATE ON user_settings FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_user_subscriptions_updated_at BEFORE UPDATE ON user_subscriptions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE OR REPLACE TRIGGER trg_workspace_sessions_updated_at BEFORE UPDATE ON workspace_sessions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- =============================================================================
 -- 17. SEED DATA (reference data only — no fake statistics)
 -- =============================================================================
 INSERT INTO api_providers (slug, name, kind, default_base_url, docs_url, metadata) VALUES
-  ('opencode',   'OpenCode Server',   'opencode',          NULL,                                                     'https://opencode.ai/docs/server/', '{"env":"OPENCODE_BASE_URL"}'),
-  ('openrouter', 'OpenRouter',        'openai_compatible', 'https://openrouter.ai/api/v1',                           'https://openrouter.ai/docs',        '{"env":"OPENROUTER_API_KEY","stream_usage":true}'),
-  ('openai',     'OpenAI',            'openai_compatible', 'https://api.openai.com/v1',                              'https://platform.openai.com/docs',  '{"env":"OPENAI_API_KEY","stream_usage":true}'),
-  ('anthropic',  'Anthropic Claude',  'anthropic',         'https://api.anthropic.com/v1',                           'https://docs.anthropic.com',        '{"env":"ANTHROPIC_API_KEY"}'),
-  ('google',     'Google Gemini',     'openai_compatible', 'https://generativelanguage.googleapis.com/v1beta/openai', 'https://ai.google.dev/gemini-api/docs/openai', '{"env":"GOOGLE_AI_API_KEY"}'),
-  ('deepseek',   'DeepSeek',          'openai_compatible', 'https://api.deepseek.com/v1',                            'https://api-docs.deepseek.com',     '{"env":"DEEPSEEK_API_KEY","stream_usage":true}'),
-  ('qwen',       'Qwen (Alibaba DashScope)', 'openai_compatible', 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', 'https://www.alibabacloud.com/help/en/model-studio', '{"env":"DASHSCOPE_API_KEY","stream_usage":true}'),
-  ('mistral',    'Mistral AI',        'openai_compatible', 'https://api.mistral.ai/v1',                              'https://docs.mistral.ai',           '{"env":"MISTRAL_API_KEY"}'),
-  ('groq',       'Groq (Meta Llama)', 'openai_compatible', 'https://api.groq.com/openai/v1',                         'https://console.groq.com/docs',     '{"env":"GROQ_API_KEY"}'),
-  ('together',   'Together AI (Llama & open models)', 'openai_compatible', 'https://api.together.xyz/v1',            'https://docs.together.ai',          '{"env":"TOGETHER_API_KEY"}'),
-  ('custom',     'Custom OpenAI-compatible Endpoint', 'openai_compatible', NULL,                                     NULL,                                '{"requires_base_url":true}')
+  ('opencode',   'OpenCode Server',   'opencode',          NULL,                                                     'https://opencode.ai/docs/server/', jsonb_build_object('env', 'OPENCODE_BASE_URL')),
+  ('openrouter', 'OpenRouter',        'openai_compatible', 'https://openrouter.ai/api/v1',                           'https://openrouter.ai/docs',        jsonb_build_object('env', 'OPENROUTER_API_KEY', 'stream_usage', true)),
+  ('openai',     'OpenAI',            'openai_compatible', 'https://api.openai.com/v1',                              'https://platform.openai.com/docs',  jsonb_build_object('env', 'OPENAI_API_KEY', 'stream_usage', true)),
+  ('anthropic',  'Anthropic Claude',  'anthropic',         'https://api.anthropic.com/v1',                           'https://docs.anthropic.com',        jsonb_build_object('env', 'ANTHROPIC_API_KEY')),
+  ('google',     'Google Gemini',     'openai_compatible', 'https://generativelanguage.googleapis.com/v1beta/openai', 'https://ai.google.dev/gemini-api/docs/openai', jsonb_build_object('env', 'GOOGLE_AI_API_KEY')),
+  ('deepseek',   'DeepSeek',          'openai_compatible', 'https://api.deepseek.com/v1',                            'https://api-docs.deepseek.com',     jsonb_build_object('env', 'DEEPSEEK_API_KEY', 'stream_usage', true)),
+  ('qwen',       'Qwen (Alibaba DashScope)', 'openai_compatible', 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', 'https://www.alibabacloud.com/help/en/model-studio', jsonb_build_object('env', 'DASHSCOPE_API_KEY', 'stream_usage', true)),
+  ('mistral',    'Mistral AI',        'openai_compatible', 'https://api.mistral.ai/v1',                              'https://docs.mistral.ai',           jsonb_build_object('env', 'MISTRAL_API_KEY')),
+  ('groq',       'Groq (Meta Llama)', 'openai_compatible', 'https://api.groq.com/openai/v1',                         'https://console.groq.com/docs',     jsonb_build_object('env', 'GROQ_API_KEY')),
+  ('together',   'Together AI (Llama & open models)', 'openai_compatible', 'https://api.together.xyz/v1',            'https://docs.together.ai',          jsonb_build_object('env', 'TOGETHER_API_KEY')),
+  ('custom',     'Custom OpenAI-compatible Endpoint', 'openai_compatible', NULL,                                     NULL,                                jsonb_build_object('requires_base_url', true))
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO subscription_plans (code, name, description, price_cents, monthly_agent_runs, max_projects, max_upload_mb, features, sort_order) VALUES
-  ('free', 'Free',  'Bring your own API keys. Ideal to explore DEPAI.', 0,    100,  5,    4,  '["100 agent runs / month","5 active projects","Multi-model chat & coding agent","ZIP import/export","GitHub OAuth & push"]', 1),
-  ('pro',  'Pro',   'For professional builders.',                       2000, 2000, 100,  4,  '["2,000 agent runs / month","100 active projects","Everything in Free"]', 2),
-  ('team', 'Team',  'For heavy usage.',                                 6000, NULL, NULL, 4,  '["Unlimited agent runs","Unlimited projects","Everything in Pro"]', 3)
+  ('free', 'Free',  'Bring your own API keys. Ideal to explore DEPAI.', 0,    100,  5,    4,  jsonb_build_array('100 agent runs / month', '5 active projects', 'Multi-model chat & coding agent', 'ZIP import/export', 'GitHub OAuth & push'), 1),
+  ('pro',  'Pro',   'For professional builders.',                       2000, 2000, 100,  4,  jsonb_build_array('2,000 agent runs / month', '100 active projects', 'Everything in Free'), 2),
+  ('team', 'Team',  'For heavy usage.',                                 6000, NULL, NULL, 4,  jsonb_build_array('Unlimited agent runs', 'Unlimited projects', 'Everything in Pro'), 3)
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO system_settings (key, value, description, is_public) VALUES
-  ('app.version',            '"3.0.0"', 'Application version', true),
+  ('app.version',            to_jsonb('3.0.0'::text), 'Application version', true),
   ('zip.max_upload_mb',      '4',       'Max ZIP upload size (Vercel function body limit is 4.5 MB)', true),
   ('zip.max_entries',        '5000',    'Max entries accepted in an uploaded ZIP', false),
   ('zip.max_extracted_mb',   '100',     'Max total uncompressed bytes extracted from one ZIP', false),
