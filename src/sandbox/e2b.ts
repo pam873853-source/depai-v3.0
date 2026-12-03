@@ -1,5 +1,7 @@
 /** E2B cloud sandbox (isolated Firecracker micro-VM) — recommended for production on Vercel. */
-import { Sandbox } from 'e2b';
+// Import the ESM build explicitly: e2b has no "exports" map, so a bare 'e2b' import resolves to the
+// CommonJS build, which require()s ESM-only chalk and crashes the whole function on Vercel.
+import { Sandbox } from 'e2b/dist/index.mjs';
 import { env } from '../config/env.js';
 import { cap, type ExecResult, type SandboxHandle } from './types.js';
 

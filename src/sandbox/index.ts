@@ -4,7 +4,6 @@ import { HttpError } from '../lib/http.js';
 import { allFileContents, writeFile, deletePath, refreshProjectStats } from '../services/workspace.js';
 import { checkCommand, classifyCommand } from './policy.js';
 import { localSandbox } from './local.js';
-import { e2bSandbox } from './e2b.js';
 import type { ExecResult, SandboxHandle } from './types.js';
 
 export function sandboxStatus() {
@@ -18,7 +17,7 @@ const SYNC_EXCLUDE = ['node_modules', '.git', '.npm-cache', '.depai', 'dist', 'b
 const FIND_EXCLUDES = SYNC_EXCLUDE.map((d) => `-not -path './${d}/*' -not -path '*/${d}/*'`).join(' ');
 
 async function openHandle(provider: string, projectId: string, sandboxId: string | null): Promise<SandboxHandle> {
-  if (provider === 'e2b') return e2bSandbox(sandboxId);
+  if (provider === 'e2b') return (await import('./e2b.js')).e2bSandbox(sandboxId);
   if (provider === 'local') return localSandbox(projectId);
   throw new HttpError(412, 'No sandbox is configured. Set SANDBOX_PROVIDER=e2b and SANDBOX_API_KEY to enable terminal & code execution.', 'sandbox_not_configured');
 }
